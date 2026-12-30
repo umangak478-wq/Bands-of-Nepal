@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bands of Nepal 🇳🇵 | Nepali Music</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#090909;color:white;font-family:Arial,sans-serif}
+header{background:#111;padding:17px 5%;border-bottom:2px solid #ed2939;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:21px;font-weight:900}.logo span{color:#ed2939}
+nav{display:flex;gap:13px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:13px}
+button{background:#ed2939;color:white;border:0;border-radius:5px;padding:11px 15px;cursor:pointer;font-weight:bold;margin:5px 3px}
+button:hover{opacity:.8}
+.hero{padding:75px 7%;background:linear-gradient(110deg,#080808,#400d14)}
+.hero h1{font-size:clamp(38px,8vw,70px);margin:8px 0}
+.hero h1 span{color:#ed2939}
+.hero p{color:#ccc;margin:12px 0}
+section{padding:38px 6%}
+h2{border-left:4px solid #ed2939;padding-left:12px;margin-bottom:22px}
+input,select{width:100%;padding:13px;background:#181818;border:1px solid #444;border-radius:6px;color:white;margin:7px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px}
+.card,.panel{background:#171717;border:1px solid #292929;border-radius:9px;padding:19px}
+.card:hover{border-color:#ed2939}
+.card h3{color:#ff5260;margin:10px 0}
+.card p{color:#aaa;font-size:14px}
+.tag{color:#ff6975;font-size:11px}
+.profile{background:#171717;border:1px solid #ed2939;border-radius:9px;padding:20px;margin-top:18px}
+.profile h3{color:#ed2939;margin-bottom:12px}
+.hidden{display:none}
+#video{width:100%;aspect-ratio:16/9;border:0;margin-top:15px}
+footer{text-align:center;background:#111;padding:28px;color:#999}
+footer h3{color:#ed2939;margin-bottom:10px}
+.small{font-size:12px;color:#aaa}
+.song{background:#242424;padding:12px;margin:8px 0;border-radius:6px}
+@media(max-width:600px){header{justify-content:center}.hero{padding:50px 6%}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">BANDS <span>OF NEPAL 🇳🇵</span></div>
+<nav>
+<a href="#home" data-en="Home" data-np="गृहपृष्ठ">Home</a>
+<a href="#artists" data-en="Artists" data-np="कलाकार">Artists</a>
+<a href="#songs" data-en="Songs" data-np="गीतहरू">Songs</a>
+<a href="#playlists" data-en="Playlists" data-np="प्लेलिस्ट">Playlists</a>
+</nav>
+<button onclick="toggleLanguage()" id="lang">नेपाली</button>
+</header>
+
+<div class="hero" id="home">
+<p>🇳🇵 THE HOME OF NEPALI MUSIC</p>
+<h1>FEEL THE <span>MUSIC.</span></h1>
+<h1>LIVE THE ROCK.</h1>
+<p data-en="Discover bands, singers and music from Nepal."
+data-np="नेपालका ब्यान्ड, गायक र संगीतको खोजी गर्नुहोस्।">
+Discover bands, singers and music from Nepal.
+</p>
+<button onclick="go('artists')">EXPLORE ARTISTS →</button>
+</div>
+
+<section id="artists">
+<h2>DISCOVER NEPALI ARTISTS / नेपाली कलाकार</h2>
+<input id="search" placeholder="Search bands or singers..." oninput="render()">
+<select id="category" onchange="render()">
+<option value="All">All Artists / सबै कलाकार</option>
+<option>Rock Band</option>
+<option>Pop Band</option>
+<option>Solo Singer</option>
+<option>Female Singer</option>
+<option>Folk & Classic</option>
+<option>Hip-Hop</option>
+</select>
+<div class="grid" id="artistGrid"></div>
+<div id="profile" class="profile hidden"></div>
+</section>
+
+<section id="songs">
+<h2>NEPALI SONGS / नेपाली गीतहरू</h2>
+<div class="panel">
+<p class="small">Search for your favourite Nepali song on YouTube.</p>
+<input id="songSearch" placeholder="Enter song or artist name">
+<button onclick="searchSongs()">SEARCH SONGS 🔍</button>
+</div>
+<div class="panel" style="margin-top:15px">
+<h3>🎧 YouTube Music Player</h3>
+<p class="small">Paste a YouTube video link to play it here.</p>
+<input id="youtubeLink" placeholder="Paste YouTube video URL">
+<button onclick="playMusic()">PLAY ▶</button>
+<div id="playerArea"></div>
+</div>
+</section>
+
+<section id="playlists">
+<h2>MY PLAYLISTS / मेरा प्लेलिस्ट</h2>
+<div class="panel">
+<input id="playlistName" placeholder="Enter playlist name">
+<button onclick="createPlaylist()">CREATE PLAYLIST +</button>
+<div id="playlistList"></div>
+</div>
+</section>
+
+<section id="favourites">
+<h2>❤️ FAVOURITES / मनपर्ने कलाकार</h2>
+<div class="grid" id="favouriteList"></div>
+</section>
+
+<footer>
+<h3>BANDS OF NEPAL 🇳🇵</h3>
+<p>Celebrating Nepali music and musicians.</p>
+<p>नेपाली संगीत र कलाकारहरूको सम्मान।</p>
+<p class="small">An independent music discovery project.</p>
+</footer>
+
+<script>
+const artists=[
+{name:"Axis",type:"Rock Band",genre:"Rock"},
+{name:"Swar",type:"Rock Band",genre:"Rock"},
+{name:"1974 AD",type:"Rock Band",genre:"Rock / Pop"},
+{name:"Albatross",type:"Rock Band",genre:"Alternative Rock"},
+{name:"The Edge Band",type:"Rock Band",genre:"Rock"},
+{name:"Nepathya",type:"Rock Band",genre:"Folk Rock"},
+{name:"Cobweb",type:"Rock Band",genre:"Rock"},
+{name:"The Axe",type:"Rock Band",genre:"Rock"},
+{name:"The Shadows Nepal",type:"Rock Band",genre:"Rock"},
+{name:"Sajjan Raj Vaidya",type:"Solo Singer",genre:"Pop"},
+{name:"Sushant KC",type:"Solo Singer",genre:"Pop"},
+{name:"Yabesh Thapa",type:"Solo Singer",genre:"Pop"},
+{name:"Swoopna Suman",type:"Solo Singer",genre:"Pop"},
+{name:"Neetesh Jung Kunwar",type:"Solo Singer",genre:"Pop"},
+{name:"Indira Joshi",type:"Female Singer",genre:"Pop"},
+{name:"Trishna Gurung",type:"Female Singer",genre:"Pop"},
+{name:"Bartika Eam Rai",type:"Female Singer",genre:"Indie"},
+{name:"Anju Panta",type:"Female Singer",genre:"Playback"},
+{name:"Melina Rai",type:"Female Singer",genre:"Pop"},
+{name:"Narayan Gopal",type:"Folk & Classic",genre:"Classic"},
+{name:"Arun Thapa",type:"Folk & Classic",genre:"Classic"},
+{name:"Tara Devi",type:"Folk & Classic",genre:"Classic"},
+{name:"Ram Krishna Dhakal",type:"Folk & Classic",genre:"Classic"},
+{name:"Bipul Chettri",type:"Folk & Classic",genre:"Folk"},
+{name:"Laure",type:"Hip-Hop",genre:"Hip-Hop"},
+{name:"VTEN",type:"Hip-Hop",genre:"Hip-Hop"},
+{name:"Yama Buddha",type:"Hip-Hop",genre:"Hip-Hop"}
+];
+
+let favourites=JSON.parse(localStorage.getItem("nepalFavourites")||"[]");
+let playlists=JSON.parse(localStorage.getItem("nepalPlaylists")||"[]");
+let language="en";
+
+function save(){
+localStorage.setItem("nepalFavourites",JSON.stringify(favourites));
+localStorage.setItem("nepalPlaylists",JSON.stringify(playlists));
+}
+
+function render(){
+let q=document.getElementById("search").value.toLowerCase();
+let c=document.getElementById("category").value;
+let list=artists.filter(a=>a.name.toLowerCase().includes(q)&&(c==="All"||a.type===c));
+document.getElementById("artistGrid").innerHTML=list.map(a=>`
+<div class="card">
+<span class="tag">${a.type}</span>
+<h3>${a.name}</h3><p>${a.genre}</p>
+<button onclick="showProfile('${a.name}')">PROFILE</button>
+<button onclick="favourite('${a.name}')">${favourites.includes(a.name)?"♥ SAVED":"♡ SAVE"}</button>
+<button onclick="findSongs('${a.name}')">SONGS ▶</button>
+</div>`).join("")||"<p>No artists found.</p>";
+}
+
+function showProfile(name){
+let a=artists.find(x=>x.name===name);
+let box=document.getElementById("profile");
+box.classList.remove("hidden");
+box.innerHTML=`<h3>${a.name}</h3>
+<p>Category: ${a.type}</p><p>Genre: ${a.genre}</p>
+<p>Discover official songs and releases by ${a.name}.</p>
+<button onclick="findSongs('${a.name}')">FIND SONGS ▶</button>
+<button onclick="document.getElementById('profile').classList.add('hidden')">CLOSE</button>`;
+box.scrollIntoView({behavior:"smooth"});
+}
+
+function favourite(name){
+favourites=favourites.includes(name)?favourites.filter(x=>x!==name):[...favourites,name];
+save();render();renderFavourites();
+}
+
+function renderFavourites(){
+document.getElementById("favouriteList").innerHTML=favourites.map(n=>`
+<div class="card"><h3>${n}</h3>
+<button onclick="findSongs('${n}')">SONGS ▶</button>
+<button onclick="favourite('${n}')">REMOVE</button></div>`).join("")||"<p>No favourites saved.</p>";
+}
+
+function findSongs(name){
+document.getElementById("songSearch").value=name;
+searchSongs();go("songs");
+}
+
+function searchSongs(){
+let q=document.getElementById("songSearch").value.trim();
+if(!q)return;
+window.open("https://www.youtube.com/results?search_query="+encodeURIComponent(q+" Nepali official songs"),"_blank","noopener");
+}
+
+function playMusic(){
+let link=document.getElementById("youtubeLink").value.trim();
+let match=link.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+if(!match){alert("Please enter a valid YouTube video link.");return;}
+document.getElementById("playerArea").innerHTML=`
+<iframe id="video" src="https://www.youtube-nocookie.com/embed/${match[1]}"
+title="YouTube music player" allow="accelerometer; autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+}
+
+function createPlaylist(){
+let n=document.getElementById("playlistName").value.trim();
+if(!n)return;
+playlists.push({name:n,songs:[]});
+document.getElementById("playlistName").value="";
+save();renderPlaylists();
+}
+
+function addSong(i){
+let s=prompt("Enter a song or artist name:");
+if(!s||!s.trim())return;
+playlists[i].songs.push(s.trim());
+save();renderPlaylists();
+}
+
+function renderPlaylists(){
+document.getElementById("playlistList").innerHTML=playlists.map((p,i)=>`
+<div class="card" style="margin-top:12px">
+<h3>🎵 ${p.name}</h3><p>${p.songs.length} items</p>
+<button onclick="addSong(${i})">ADD SONG +</button>
+${p.songs.map(s=>`<div class="song">♪ ${s}</div>`).join("")}
+</div>`).join("")||"<p>No playlists yet.</p>";
+}
+
+function toggleLanguage(){
+language=language==="en"?"np":"en";
+document.querySelectorAll("[data-en]").forEach(el=>el.textContent=el.dataset[language]);
+document.getElementById("lang").textContent=language==="en"?"नेपाली":"English";
+}
+
+function go(id){
+document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+
+render();renderFavourites();renderPlaylists();
+</script>
+</body>
+</html>
